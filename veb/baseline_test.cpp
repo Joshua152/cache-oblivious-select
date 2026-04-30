@@ -1,35 +1,61 @@
 #include <iostream>
 #include <sdsl/bit_vectors.hpp>
+#include <sdsl/select_support_mcl.hpp>
+#include "select_support_binary_search.hpp"
 
 using namespace std;
 using namespace sdsl;
 
 int main() {
-    cout << "Testing original SDSL select baseline..." << endl;
+    cout << "Setting up benchmark..." << endl;
 
-    // 1. Create a bit vector of 100 bits, initialized to 0
-    bit_vector b(100, 0);
+    size_t num_bits = 1000000000;
+    bit_vector b(num_bits, 0);
 
-    // 2. Add some 1s manually
-    b[10] = 1; // 1st one
-    b[25] = 1; // 2nd one
-    b[42] = 1; // 3rd one
-    b[88] = 1; // 4th one
-
-    // 3. Initialize the standard select structure (this is the baseline!)
-    // MCL stands for "Min-Max/Combined Layout", which is SDSL's standard select.
-    select_support_mcl<1> baseline_select(&b);
-
-    // 4. Test it! We are looking for the position of the 3rd '1'
-    size_t position = baseline_select(3);
-
-    cout << "The 3rd '1' is located at index: " << position << endl;
-
-    if (position == 42) {
-        cout << "SUCCESS: The baseline code is working perfectly!" << endl;
-    } else {
-        cout << "ERROR: Something went wrong." << endl;
+    mt19937 gen(42);
+    bernoulli_distribution coin_flip(0.01);
+    for (size_t i = 0; i < num_bits; i++) {
+        if (coin_flip(gen)) {
+            b[i] = 1;
+        }
     }
+
+    select_support_binary_search baseline_select(&b);
+    // select_support_mcl<1> baseline_select(&b);
+    uint64_t total_ones = util::cnt_one_bits(b);
+
+    int num_queries = 1000000;
+    vector<uint64_t> queries(num_queries);
+    uniform_int_distribution<uint64_t> query_dist(1, total_ones);
+
+    for (int i = 0; i < num_queries; i++) {
+        queries[i] = query_dist(gen);
+    }
+
+    cout << "Setup complete. Starting benchmark..." << endl;
+
+    // ==========================================
+    // START PROFILING HERE
+    // ==========================================
+    auto start_time = chrono::high_resolution_clock::now();
+
+    uint64_t black_hole_sum = 0; // Prevents compiler from deleting our loop
+
+    for (int i = 0; i < num_queries; ++i) {
+        black_hole_sum += baseline_select(queries[i]);
+    }
+
+    auto end_time = chrono::high_resolution_clock::now();
+    // ==========================================
+    // END PROFILING HERE
+    // ==========================================
+
+    chrono::duration<double, std::milli> duration = end_time - start_time;
+    
+    // Print the sum so the compiler is forced to compute it
+    cout << "Sanity check sum: " << black_hole_sum << endl; 
+    cout << "Total time for " << num_queries << " queries: " << duration.count() << " ms" << endl;
+    cout << "Average time per query: " << (duration.count() * 1000000.0) / num_queries << " nanoseconds" << endl;
 
     return 0;
 }
