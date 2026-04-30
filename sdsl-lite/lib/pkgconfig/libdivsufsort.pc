@@ -1,0 +1,11 @@
+prefix=/Users/joshuaau/Dev/umd/cmsc701/veb-select/sdsl-lite
+exec_prefix=${prefix}
+libdir=/Users/joshuaau/Dev/umd/cmsc701/veb-select/sdsl-lite/lib
+includedir=/Users/joshuaau/Dev/umd/cmsc701/veb-select/sdsl-lite/include
+
+Name: libdivsufsort
+Description: A lightweight suffix sorting library
+Version: 2.0.2
+URL: https://github.com/y-256/libdivsufsort
+Libs: -L${libdir} -ldivsufsort
+Cflags: -I${includedir}
