@@ -7,13 +7,17 @@ using namespace std;
 using namespace sdsl;
 
 int main() {
+#ifdef __APPLE__
+    pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+#endif
+
     cout << "Setting up benchmark..." << endl;
 
     size_t num_bits = 1000000000;
     bit_vector b(num_bits, 0);
 
     mt19937 gen(42);
-    bernoulli_distribution coin_flip(0.01);
+    bernoulli_distribution coin_flip(0.5);
     for (size_t i = 0; i < num_bits; i++) {
         if (coin_flip(gen)) {
             b[i] = 1;
