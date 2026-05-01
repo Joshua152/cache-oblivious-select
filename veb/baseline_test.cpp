@@ -17,15 +17,15 @@ int main() {
     bit_vector b(num_bits, 0);
 
     mt19937 gen(42);
-    bernoulli_distribution coin_flip(0.5);
+    bernoulli_distribution coin_flip(0.01);
     for (size_t i = 0; i < num_bits; i++) {
         if (coin_flip(gen)) {
             b[i] = 1;
         }
     }
 
-    select_support_binary_search baseline_select(&b);
-    // select_support_mcl<1> baseline_select(&b);
+    // select_support_binary_search baseline_select(&b);
+    select_support_mcl<1> baseline_select(&b);
     uint64_t total_ones = util::cnt_one_bits(b);
 
     int num_queries = 1000000;
