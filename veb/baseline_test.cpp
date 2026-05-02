@@ -1,7 +1,9 @@
 #include <iostream>
 #include <sdsl/bit_vectors.hpp>
 #include <sdsl/select_support_mcl.hpp>
-#include "select_support_binary_search.hpp"
+// #include "select_support_binary_search.hpp"
+// #include "select_support_veb_jump.hpp"
+#include "select_support_eytzinger.hpp"
 
 using namespace std;
 using namespace sdsl;
@@ -13,6 +15,7 @@ int main() {
 
     cout << "Setting up benchmark..." << endl;
 
+    // We store rank in 32 bits so can't have more than 2^32 - 1 set bits
     size_t num_bits = 1000000000;
     bit_vector b(num_bits, 0);
 
@@ -25,7 +28,9 @@ int main() {
     }
 
     // select_support_binary_search baseline_select(&b);
-    select_support_mcl<1> baseline_select(&b);
+    // select_support_mcl<1> baseline_select(&b);
+    // select_support_veb<> baseline_select(&b);
+    select_support_eytzinger<> baseline_select(&b);
     uint64_t total_ones = util::cnt_one_bits(b);
 
     int num_queries = 1000000;

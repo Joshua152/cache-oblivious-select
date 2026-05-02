@@ -2,7 +2,7 @@
 triple:          'arm64-apple-darwin'
 binary-path:     bs_baseline
 relocations:
-  - { offsetInCU: 0x3F, offset: 0x3F, size: 0x8, addend: 0x0, symName: __ZL11init_ram_fs, symObjAddr: 0xA72DE, symBinAddr: 0x1000180C8, symSize: 0x0 }
+  - { offsetInCU: 0x3F, offset: 0x3F, size: 0x8, addend: 0x0, symName: __ZL11init_ram_fs, symObjAddr: 0xA72E3, symBinAddr: 0x1000180C8, symSize: 0x0 }
   - { offsetInCU: 0x7AD, offset: 0x7AD, size: 0x8, addend: 0x0, symName: __ZN4sdsl4util12init_supportINS_14rank_support_vILh1ELh1EEENS_10int_vectorILh1EEEEEvRT_PKT0_, symObjAddr: 0xA90, symBinAddr: 0x1000040C0, symSize: 0xB4 }
   - { offsetInCU: 0x957, offset: 0x957, size: 0x8, addend: 0x0, symName: __ZN4sdsl4util12set_to_valueINS_10int_vectorILh64EEEEEvRT_y, symObjAddr: 0x13A8, symBinAddr: 0x1000049D8, symSize: 0x280 }
   - { offsetInCU: 0xBB0, offset: 0xBB0, size: 0x8, addend: 0x0, symName: __ZN4sdsl4util10class_nameINS_14rank_support_vILh1ELh1EEEEENSt3__112basic_stringIcNS4_11char_traitsIcEENS4_9allocatorIcEEEERKT_, symObjAddr: 0x252C, symBinAddr: 0x100005B5C, symSize: 0x17C }
