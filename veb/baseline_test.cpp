@@ -2,6 +2,7 @@
 #include <sdsl/bit_vectors.hpp>
 #include <sdsl/select_support_mcl.hpp>
 #include "select_support_binary_search.hpp"
+#include "select_support_binary_search_block.hpp"
 #include "select_support_veb_jump.hpp"
 #include "select_support_eytzinger.hpp"
 
@@ -27,6 +28,7 @@ int main() {
     }
 
     // select_support_binary_search baseline_select(&b);
+    // select_support_binary_search_block<> baseline_select(&b);
     // select_support_mcl<1> baseline_select(&b);
     // select_support_veb<> baseline_select(&b);
     select_support_eytzinger<> baseline_select(&b);
