@@ -5,6 +5,7 @@
 #include "select_support_binary_search_block.hpp"
 #include "select_support_veb_jump.hpp"
 #include "select_support_eytzinger.hpp"
+#include "select_support_spider.hpp"
 
 using namespace std;
 using namespace sdsl;
@@ -31,6 +32,7 @@ int main() {
     // select_support_binary_search_block<> baseline_select(&b);
     // select_support_mcl<1> baseline_select(&b);
     // select_support_veb<> baseline_select(&b);
+    // select_support_spider<> baseline_select(&b);
     select_support_eytzinger<> baseline_select(&b);
     uint64_t total_ones = util::cnt_one_bits(b);
 
