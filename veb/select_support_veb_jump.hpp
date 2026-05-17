@@ -82,15 +82,15 @@ class select_support_veb {
                 if (h == 1) {
                     uint64_t val = veb_ptr[veb_idx];
                     uint64_t rank = val >> 32;
-                    
-                    if (rank < target) {
-                        if (best_val == (uint64_t)-1 || val > best_val) {
-                            best_val = val;
-                        }
-                        ret_val = 1; 
-                    } else {
-                        ret_val = 0; 
-                    }
+
+                    // Branchless comparison: rank < target evaluates to 0 or 1.
+                    // Since sorted_ranks is monotonically increasing and the BST
+                    // search always moves toward larger values, each successive
+                    // "go_right" val strictly dominates the previous best — so a
+                    // simple conditional move is correct without the extra > check.
+                    uint64_t go_right = (uint64_t)(rank < target);
+                    best_val = go_right ? val : best_val; // compiles to CMOV
+                    ret_val = go_right;
                     sp--;
                     continue;
                 }
@@ -101,13 +101,18 @@ class select_support_veb {
                     stack_veb_idx[sp] = veb_idx;
                     stack_h[sp] = m_h_top[h];
                     stack_step[sp] = 0;
+                    // Prefetch the root of the top subtree we are about to descend.
+                    __builtin_prefetch(veb_ptr + veb_idx, 0, 1);
                 } else if (step == 1) {
                     stack_step[sp] = 2;
                     stack_k[sp] = ret_val;
+                    uint64_t bot_idx = veb_idx + m_top_size[h] + ret_val * m_bot_size[h];
                     sp++;
-                    stack_veb_idx[sp] = veb_idx + m_top_size[h] + ret_val * m_bot_size[h];
+                    stack_veb_idx[sp] = bot_idx;
                     stack_h[sp] = m_h_bot[h];
                     stack_step[sp] = 0;
+                    // Prefetch the root of the selected bottom subtree.
+                    __builtin_prefetch(veb_ptr + bot_idx, 0, 1);
                 } else {
                     ret_val = (stack_k[sp] << m_h_bot[h]) | ret_val;
                     sp--;
@@ -184,21 +189,45 @@ class select_support_veb {
                 best_val = 0; 
             }
 
-            uint64_t block_id = best_val & 0xFFFFFFFF;
+            uint64_t block_id     = best_val & 0xFFFFFFFFULL;
             uint64_t current_rank = best_val >> 32;
-            uint64_t idx = block_id * m_block_size;
-            
-            while (idx < m_v->size()) {
-                if ((*m_v)[idx] == t_b) {
-                    current_rank++;
-                    if (current_rank == target_rank) {
-                        return idx;
+
+            // Popcount-based word scan — identical strategy to Eytzinger.
+            // Avoids bit-by-bit iteration by counting ones per 64-bit word,
+            // then uses __builtin_ctzll to skip to the exact set bit position.
+            uint64_t word_idx    = (block_id * m_block_size) / 64;
+            uint64_t words_total = (m_v->size() + 63) / 64;
+            const uint64_t* raw_data = m_v->data();
+
+            while (word_idx < words_total) {
+                uint64_t word = raw_data[word_idx];
+
+                if (t_b == 0) word = ~word;
+
+                uint64_t ones_in_word = __builtin_popcountll(word);
+
+                if (current_rank + ones_in_word >= target_rank) {
+                    // The target bit lies within this word.
+                    // Use ctzll to skip trailing zeros and land on each set bit.
+                    uint64_t needed  = target_rank - current_rank;
+                    uint64_t bit_idx = word_idx * 64;
+
+                    while (needed > 0) {
+                        uint64_t tz = __builtin_ctzll(word); // skip trailing zeros
+                        word    >>= tz;
+                        bit_idx  += tz;
+                        --needed;
+                        if (needed == 0) return bit_idx;
+                        word    >>= 1;  // consume the set bit we just found
+                        ++bit_idx;
                     }
+                } else {
+                    current_rank += ones_in_word;
+                    ++word_idx;
                 }
-                idx++;
             }
 
-            return m_v->size(); 
+            return m_v->size();
         }
 
         void set_vector(const bit_vector* v=nullptr) {
