@@ -1,0 +1,6 @@
+*
+!.gitignore
+!baseline_test.cpp
+!Makefile
+!graphs.py
+!select_support*
