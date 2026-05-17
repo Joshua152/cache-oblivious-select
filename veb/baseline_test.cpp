@@ -1,8 +1,8 @@
 #include <iostream>
 #include <sdsl/bit_vectors.hpp>
 #include <sdsl/select_support_mcl.hpp>
-// #include "select_support_binary_search.hpp"
-// #include "select_support_veb_jump.hpp"
+#include "select_support_binary_search.hpp"
+#include "select_support_veb_jump.hpp"
 #include "select_support_eytzinger.hpp"
 
 using namespace std;
@@ -15,12 +15,11 @@ int main() {
 
     cout << "Setting up benchmark..." << endl;
 
-    // We store rank in 32 bits so can't have more than 2^32 - 1 set bits
     size_t num_bits = 1000000000;
     bit_vector b(num_bits, 0);
 
     mt19937 gen(42);
-    bernoulli_distribution coin_flip(0.01);
+    bernoulli_distribution coin_flip(0.9);
     for (size_t i = 0; i < num_bits; i++) {
         if (coin_flip(gen)) {
             b[i] = 1;
@@ -43,9 +42,6 @@ int main() {
 
     cout << "Setup complete. Starting benchmark..." << endl;
 
-    // ==========================================
-    // START PROFILING HERE
-    // ==========================================
     auto start_time = chrono::high_resolution_clock::now();
 
     uint64_t black_hole_sum = 0; // Prevents compiler from deleting our loop
@@ -55,13 +51,9 @@ int main() {
     }
 
     auto end_time = chrono::high_resolution_clock::now();
-    // ==========================================
-    // END PROFILING HERE
-    // ==========================================
 
     chrono::duration<double, std::milli> duration = end_time - start_time;
     
-    // Print the sum so the compiler is forced to compute it
     cout << "Sanity check sum: " << black_hole_sum << endl; 
     cout << "Total time for " << num_queries << " queries: " << duration.count() << " ms" << endl;
     cout << "Average time per query: " << (duration.count() * 1000000.0) / num_queries << " nanoseconds" << endl;

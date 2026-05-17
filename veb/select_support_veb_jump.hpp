@@ -18,15 +18,11 @@ class select_support_veb {
         const bit_vector* m_v; 
         rank_support_v<1> m_rank;
         
-        // Replaced sdsl::int_vector with a raw std::vector
         std::vector<uint64_t> m_veb; 
         
         uint64_t m_h;
         uint64_t m_block_size;
 
-        // ==========================================
-        // THE JUMP TABLES
-        // ==========================================
         int m_h_top[65];
         int m_h_bot[65];
         uint64_t m_top_size[65];
@@ -41,7 +37,6 @@ class select_support_veb {
             }
         }
 
-        // Setup Helpers
         void get_bottom_roots(uint64_t node, int current_depth, int target_depth, std::vector<uint64_t>& roots) {
             if (current_depth == target_depth) {
                 roots.push_back(node);
@@ -66,10 +61,6 @@ class select_support_veb {
             }
         }
 
-        // ==========================================
-        // THE ITERATIVE STATE MACHINE
-        // ==========================================
-        // Passed veb_ptr to ensure absolutely zero overhead memory access
         uint64_t search_veb(uint64_t target, uint64_t& best_val, const uint64_t* veb_ptr) const {
             uint64_t stack_veb_idx[15];
             int stack_h[15];
@@ -89,7 +80,6 @@ class select_support_veb {
                 int step = stack_step[sp];
 
                 if (h == 1) {
-                    // RAW C-POINTER FETCH - 0 Overhead
                     uint64_t val = veb_ptr[veb_idx];
                     uint64_t rank = val >> 32;
                     
@@ -127,9 +117,6 @@ class select_support_veb {
         }
 
     public:
-        // ==========================================
-        // CONSTRUCTOR
-        // ==========================================
         explicit select_support_veb(const bit_vector* v = nullptr) {
             init_jump_tables();
             set_vector(v);
@@ -182,9 +169,6 @@ class select_support_veb {
             }
         }
 
-        // ==========================================
-        // QUERY PHASE
-        // ==========================================
         inline uint64_t operator()(uint64_t target_rank) const {
             if (target_rank == 0 || target_rank > m_rank(m_v->size())) {
                 return m_v->size();
@@ -217,9 +201,6 @@ class select_support_veb {
             return m_v->size(); 
         }
 
-        // ==========================================
-        // BOILERPLATE & SERIALIZATION
-        // ==========================================
         void set_vector(const bit_vector* v=nullptr) {
             m_v = v;
         }
@@ -245,7 +226,6 @@ class select_support_veb {
             init_jump_tables(); 
             m_rank.load(in, m_v);
             
-            // Custom raw vector load
             uint64_t veb_size = 0;
             sdsl::read_member(veb_size, in);
             m_veb.resize(veb_size);
@@ -256,5 +236,5 @@ class select_support_veb {
         }
 };
 
-} // end namespace sdsl
+}
 #endif

@@ -4,14 +4,12 @@
 #include <sdsl/int_vector.hpp>
 #include <sdsl/rank_support_v.hpp>
 #include <vector>
-#include <functional> // Required for std::function
-
+#include <functional>
 namespace sdsl {
 
 template<uint8_t t_b=1, uint8_t t_pat_len=1>
 class select_support_veb {
     public:
-        // SDSL requires this typedef to exist in your class
         typedef bit_vector::size_type size_type;
 
     private:
@@ -84,7 +82,6 @@ class select_support_veb {
 
             m_v = v;
             
-            // FIX 1: init_support works in-place and returns void
             sdsl::util::init_support(m_rank, m_v);
             
             m_block_size = 512; 
@@ -115,7 +112,6 @@ class select_support_veb {
 
             std::vector<uint64_t> bfs_tree(padded_size + 1, 0);
             
-            // FIX 2: Replaced auto lambda with C++11 std::function
             std::function<void(int, int, int)> build_bfs = [&](int left, int right, int bfs_idx) {
                 if (left > right) return;
                 int mid = left + (right - left) / 2;
@@ -176,7 +172,6 @@ class select_support_veb {
             written_bytes += sdsl::write_member(m_h, out, child, "tree_height");
             written_bytes += sdsl::write_member(m_block_size, out, child, "block_size");
             
-            // FIX 3: Corrected SDSL logging function
             sdsl::structure_tree::add_size(child, written_bytes);
             return written_bytes;
         }
@@ -189,5 +184,5 @@ class select_support_veb {
         }
 };
 
-} // end namespace sdsl
+}
 #endif
