@@ -2,8 +2,11 @@
 #include <sdsl/bit_vectors.hpp>
 #include <sdsl/select_support_mcl.hpp>
 #include "select_support_binary_search.hpp"
+#include "select_support_binary_search_block.hpp"
 #include "select_support_veb_jump.hpp"
 #include "select_support_eytzinger.hpp"
+#include "select_support_spider.hpp"
+#include "select_support_spider_eytzinger.hpp"
 
 using namespace std;
 using namespace sdsl;
@@ -27,9 +30,12 @@ int main() {
     }
 
     // select_support_binary_search baseline_select(&b);
+    select_support_binary_search_block<> baseline_select(&b);
     // select_support_mcl<1> baseline_select(&b);
     // select_support_veb<> baseline_select(&b);
-    select_support_eytzinger<> baseline_select(&b);
+    // select_support_spider<> baseline_select(&b);
+    // select_support_spider_eytzinger<> baseline_select(&b);
+    // select_support_eytzinger<> baseline_select(&b);
     uint64_t total_ones = util::cnt_one_bits(b);
 
     int num_queries = 1000000;

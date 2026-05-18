@@ -110,14 +110,20 @@ class select_support_eytzinger {
                 uint64_t ones_in_word = __builtin_popcountll(word);
 
                 if (current_rank + ones_in_word >= target_rank) {
-                    uint64_t needed = target_rank - current_rank;
+                    // Use __builtin_ctzll to skip trailing zeros instead of
+                    // testing bit-by-bit, reducing iterations to at most
+                    // (needed) steps rather than up to 64 steps per word.
+                    uint64_t needed  = target_rank - current_rank;
                     uint64_t bit_idx = word_idx * 64;
-                    
+
                     while (needed > 0) {
-                        if (word & 1) needed--;
+                        uint64_t tz = __builtin_ctzll(word); // skip zeros
+                        word    >>= tz;
+                        bit_idx  += tz;
+                        --needed;
                         if (needed == 0) return bit_idx;
-                        word >>= 1;
-                        bit_idx++;
+                        word    >>= 1; // consume the set bit
+                        ++bit_idx;
                     }
                 } else {
                     current_rank += ones_in_word;
