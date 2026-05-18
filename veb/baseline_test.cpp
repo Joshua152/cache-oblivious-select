@@ -30,12 +30,12 @@ int main() {
     }
 
     // select_support_binary_search baseline_select(&b);
-    // select_support_binary_search_block<> baseline_select(&b);
+    select_support_binary_search_block<> baseline_select(&b);
     // select_support_mcl<1> baseline_select(&b);
     // select_support_veb<> baseline_select(&b);
     // select_support_spider<> baseline_select(&b);
     // select_support_spider_eytzinger<> baseline_select(&b);
-    select_support_eytzinger<> baseline_select(&b);
+    // select_support_eytzinger<> baseline_select(&b);
     uint64_t total_ones = util::cnt_one_bits(b);
 
     int num_queries = 1000000;
